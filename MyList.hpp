@@ -15,9 +15,10 @@ public:
 template <typename T>
 class MyList {
     MyListNode<T>* head;
+    MyListNode<T>* tail;
     size_t list_size;
 public:
-    MyList() : head(nullptr), list_size(0) {};
+    MyList() : head(nullptr), tail(nullptr), list_size(0) {};
     ~MyList() {
         while (head) {
             MyListNode<T>* temp = head;
@@ -30,13 +31,11 @@ public:
         MyListNode<T>* newNode = new MyListNode<T>(value);
         if (!head) {
             head = newNode;
+            tail = newNode;
         } else {
-            MyListNode<T>* current = head;
-            while (current->next) {
-                current = current->next;
-            }
-            current->next = newNode;
-            newNode->prev = current;
+            tail->next = newNode;
+            newNode->prev = tail;
+            tail = newNode;
         }
         list_size++;
     }
@@ -49,15 +48,14 @@ public:
             newNode->next = head;
             if (head) {
                 head->prev = newNode;
+            } else {
+                tail = newNode;
             }
             head = newNode;
         } else if (index == list_size) {
-            MyListNode<T>* current = head;
-            while (current->next) {
-                current = current->next;
-            }
-            current->next = newNode;
-            newNode->prev = current;
+            tail->next = newNode;
+            newNode->prev = tail;
+            tail = newNode;
         } else {
             MyListNode<T>* current = head;
             for (size_t i = 0; i < index; i++) {
@@ -85,6 +83,8 @@ public:
         }
         if (nodeToDelete->next) {
             nodeToDelete->next->prev = nodeToDelete->prev;
+        } else {
+            tail = nodeToDelete->prev;
         }
         delete nodeToDelete;
         list_size--;
