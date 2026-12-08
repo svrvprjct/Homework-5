@@ -18,13 +18,101 @@ class MyList {
     MyListNode<T>* tail;
     size_t list_size;
 public:
+    class Iterator {
+        MyListNode<T>* current;
+
+    public:
+        Iterator(MyListNode<T>* node) : current(node) {}
+
+        T& operator*() const {
+            return current->value;
+        }
+
+        Iterator& operator++() {
+            current = current->next;
+            return *this;
+        }
+
+        Iterator& operator--() {
+            current = current->prev;
+            return *this;
+        }
+
+        bool operator==(const Iterator& other) const {
+            return current == other.current;
+        }
+
+        bool operator!=(const Iterator& other) const {
+            return current != other.current;
+        }
+    };
+
     MyList() : head(nullptr), tail(nullptr), list_size(0) {};
+
+    MyList(const MyList& other) : head(nullptr), tail(nullptr), list_size(0) {
+        MyListNode<T>* current = other.head;
+        while (current) {
+            push_back(current->value);
+            current = current->next;
+        }
+    }
+
+    MyList& operator=(const MyList& other) {
+        if (this != &other) {
+            while (head) {
+                MyListNode<T>* temp = head;
+                head = head->next;
+                delete temp;
+            }
+            list_size = 0;
+            MyListNode<T>* current = other.head;
+            while (current) {
+                push_back(current->value);
+                current = current->next;
+            }
+        }
+        return *this;
+    }
+
+    MyList(MyList&& other) noexcept 
+        : head(other.head), tail(other.tail), list_size(other.list_size) {
+        other.head = nullptr;
+        other.tail = nullptr;
+        other.list_size = 0;
+    }
+
+    MyList& operator=(MyList&& other) noexcept {
+        if (this != &other) {
+            while (head) {
+                MyListNode<T>* temp = head;
+                head = head->next;
+                delete temp;
+            }
+            head = other.head;
+            tail = other.tail;
+            list_size = other.list_size;
+
+            other.head = nullptr;
+            other.tail = nullptr;
+            other.list_size = 0;
+        }
+        return *this;
+    }
+
     ~MyList() {
         while (head) {
             MyListNode<T>* temp = head;
             head = head->next;
             delete temp;
         }
+    }
+
+    Iterator begin() const {
+        return Iterator(head);
+    }
+
+    Iterator end() const {
+        return Iterator(tail);
     }
 
     void push_back(const T& value) {

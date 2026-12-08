@@ -3,8 +3,87 @@
 template <typename T>
 class MyVector {
 public:
-    MyVector() : capacity(1), vector_size(0), data(new T[capacity]) {}
+    class Iterator {
+        T* current;
+
+    public:
+        Iterator(T* ptr) : current(ptr) {}  
+
+        T& operator*() const {
+            return *current;
+        }
+
+        Iterator& operator++() {
+            ++current;
+            return *this;
+        }
+
+        Iterator& operator--() {
+            --current;
+            return *this;
+        }
+
+        bool operator==(const Iterator& other) const {
+            return current == other.current;
+        }
+
+        bool operator!=(const Iterator& other) const {
+            return current != other.current;
+        }
+    };
+
+    MyVector() : data(new T[capacity]), capacity(1), vector_size(0) {}
+
+    MyVector(const MyVector& other) 
+        : data(new T[capacity]), capacity(other.capacity), vector_size(other.vector_size) {
+        for (size_t i = 0; i < vector_size; ++i) {
+            data[i] = other.data[i];
+        }
+    }
+
+    MyVector& operator=(const MyVector& other) {
+        if (this != &other) {
+            delete[] data;
+            capacity = other.capacity;
+            vector_size = other.vector_size;
+            data = new T[capacity];
+            for (size_t i = 0; i < vector_size; ++i) {
+                data[i] = other.data[i];
+            }
+        }
+        return *this;
+    }
+
+    MyVector(MyVector&& other) noexcept
+        : data(other.data), capacity(other.capacity), vector_size(other.vector_size) {
+        other.data = nullptr;
+        other.vector_size = 0;
+        other.capacity = 0;
+    }
+
+    MyVector& operator=(MyVector&& other) noexcept {
+        if (this != &other) {
+            delete[] data;
+            capacity = other.capacity;
+            vector_size = other.vector_size;
+            data = other.data;
+
+            other.data = nullptr;
+            other.vector_size = 0;
+            other.capacity = 0;
+        }
+        return *this;
+    }
+
     ~MyVector() { delete[] data; }
+
+    Iterator begin() const {
+        return Iterator(data);
+    }
+
+    Iterator end() const {
+        return Iterator(data + vector_size);
+    }
 
     void push_back(const T& value) {
         if (vector_size == capacity) {
