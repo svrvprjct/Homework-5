@@ -42,6 +42,22 @@ int main() {
     }
     std::cout << std::endl;
 
+    std::cout << "list address:        " << &list[0] << std::endl;
+    MyList<int> copiedList = list;
+    std::cout << "Copied list address: " << &copiedList[0] << std::endl;
+    for (auto el : copiedList) {
+        std::cout << el << " ";
+    }
+    std::cout << std::endl;
+
+    std::cout << "list address:       " << &list[0] << std::endl;
+    MyList<int> movedList = std::move(list);
+    std::cout << "Moved list address: " << &movedList[0] << std::endl;
+    for (auto el : movedList) {
+        std::cout << el << " ";
+    }
+    std::cout << std::endl;
+
 ///////////////////////////////////////
     std::cout << "Vector" << std::endl;
     MyVector<int> vector;
@@ -79,6 +95,22 @@ int main() {
     vector.insert(vector.size(), 30); // Vector: 10, 0, 1, 3, 20, 5, 7, 8, 9, 30
     for (size_t i = 0; i < vector.size(); ++i) {
         std::cout << vector[i] << " ";
+    }
+    std::cout << std::endl;
+
+    std::cout << "vector address:        " << &vector[0] << std::endl;
+    MyVector<int> copiedVector = vector;
+    std::cout << "Copied vector address: " << &copiedVector[0] << std::endl;
+    for (auto el : copiedVector) {
+        std::cout << el << " ";
+    }
+    std::cout << std::endl;
+
+    std::cout << "vector address:       " << &vector[0] << std::endl;
+    MyVector<int> movedVector = std::move(vector);
+    std::cout << "Moved vector address: " << &movedVector[0] << std::endl;
+    for (auto el : movedVector) {
+        std::cout << el << " ";
     }
     std::cout << std::endl;
 
